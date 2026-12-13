@@ -136,8 +136,16 @@ export type WsConnectionStatus = 'connecting' | 'connected' | 'disconnected'
 
 export type ServerWsMessage =
   | { type: 'state'; reason: StateChangeReason; data: PlayerState }
+  | { type: 'sync_meta'; data: { revision: number } }
   | { type: 'progress'; data: { position: number; duration: number } }
   | { type: 'cd_status'; data: CdStatus }
+  | { type: 'music_created'; revision: number; data: MusicInfo }
+  | { type: 'music_updated'; revision: number; data: MusicInfo }
+  | { type: 'music_deleted'; revision: number; data: { hash: string } }
+  | { type: 'playlist_created'; revision: number; data: PlaylistDetail }
+  | { type: 'playlist_updated'; revision: number; data: PlaylistDetail }
+  | { type: 'playlist_deleted'; revision: number; data: { id: string } }
+  | { type: 'background_created'; revision: number; data: BackgroundInfo }
   | { type: 'ack'; requestId: string; action: string }
   | { type: 'error'; requestId?: string; message: string }
 

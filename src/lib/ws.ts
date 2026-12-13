@@ -1,6 +1,9 @@
 import type {
+  BackgroundInfo,
   CdStatus,
+  MusicInfo,
   PlayerState,
+  PlaylistDetail,
   ServerWsMessage,
   StateChangeReason,
   WsConnectionStatus,
@@ -9,8 +12,16 @@ import type {
 export interface PlayerWsHandlers {
   onStatusChange?: (status: WsConnectionStatus) => void
   onState?: (state: PlayerState, reason: StateChangeReason) => void
+  onSyncMeta?: (revision: number) => void
   onProgress?: (position: number, duration: number) => void
   onCdStatus?: (status: CdStatus) => void
+  onMusicCreated?: (music: MusicInfo, revision: number) => void
+  onMusicUpdated?: (music: MusicInfo, revision: number) => void
+  onMusicDeleted?: (hash: string, revision: number) => void
+  onPlaylistCreated?: (playlist: PlaylistDetail, revision: number) => void
+  onPlaylistUpdated?: (playlist: PlaylistDetail, revision: number) => void
+  onPlaylistDeleted?: (id: string, revision: number) => void
+  onBackgroundCreated?: (info: BackgroundInfo, revision: number) => void
   onError?: (message: string) => void
 }
 
@@ -35,7 +46,7 @@ export class PlayerWsClient {
 
   private getWsUrl(): string {
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:'
-    return `${protocol}//${window.location.host}/ws/player`
+    return `${protocol}//${window.location.host}/ws`
   }
 
   connect(): void {
@@ -75,11 +86,35 @@ export class PlayerWsClient {
         case 'state':
           this.handlers.onState?.(msg.data, msg.reason)
           break
+        case 'sync_meta':
+          this.handlers.onSyncMeta?.(msg.data.revision)
+          break
         case 'progress':
           this.handlers.onProgress?.(msg.data.position, msg.data.duration)
           break
         case 'cd_status':
           this.handlers.onCdStatus?.(msg.data)
+          break
+        case 'music_created':
+          this.handlers.onMusicCreated?.(msg.data, msg.revision)
+          break
+        case 'music_updated':
+          this.handlers.onMusicUpdated?.(msg.data, msg.revision)
+          break
+        case 'music_deleted':
+          this.handlers.onMusicDeleted?.(msg.data.hash, msg.revision)
+          break
+        case 'playlist_created':
+          this.handlers.onPlaylistCreated?.(msg.data, msg.revision)
+          break
+        case 'playlist_updated':
+          this.handlers.onPlaylistUpdated?.(msg.data, msg.revision)
+          break
+        case 'playlist_deleted':
+          this.handlers.onPlaylistDeleted?.(msg.data.id, msg.revision)
+          break
+        case 'background_created':
+          this.handlers.onBackgroundCreated?.(msg.data, msg.revision)
           break
         case 'ack': {
           const entry = this.pending.get(msg.requestId)

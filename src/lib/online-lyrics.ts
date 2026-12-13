@@ -80,7 +80,7 @@ export async function searchOnlineLyrics(
     const res = await fetch(url, {
       method: 'GET',
       headers: {
-        'Lrclib-Client': 'music-center-web/1.0.0',
+        'Lrclib-Client': 'music-center-web/2.0.0',
       },
       signal: timeoutController.signal,
     })

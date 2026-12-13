@@ -85,6 +85,19 @@ class LibraryStore {
     }
   }
 
+  applyMusicCreated(track: MusicInfo): void {
+    this.upsertTrack(track)
+  }
+
+  applyMusicUpdated(track: MusicInfo): void {
+    this.upsertTrack(track)
+  }
+
+  applyMusicDeleted(hash: string): void {
+    if (!this.tracks.some((t) => t.hash === hash)) return
+    this.tracks = this.tracks.filter((t) => t.hash !== hash)
+  }
+
   async updateMeta(hash: string, patch: MusicMetaPatch): Promise<MusicInfo> {
     const updated = await patchMusic(hash, patch)
     this.upsertTrack(updated)

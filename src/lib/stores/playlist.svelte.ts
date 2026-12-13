@@ -102,9 +102,45 @@ class PlaylistStore {
     }
   }
 
+  applyPlaylistUpsert(detail: PlaylistDetail): void {
+    const wasEmpty = this.list.length === 0
+    this.upsertSummary(detail)
+    if (wasEmpty && !this.selectedId) {
+      this.selectedId = detail.id
+      this.currentDetail = detail
+    }
+  }
+
+  applyPlaylistDeleted(id: string): void {
+    const exists = this.list.some((p) => p.id === id)
+    if (exists) {
+      this.list = this.list.filter((p) => p.id !== id)
+    }
+    if (this.selectedId === id) {
+      this.selectedId = this.list[0]?.id ?? null
+      if (this.selectedId) {
+        void this.select(this.selectedId, true)
+      } else {
+        this.currentDetail = null
+      }
+    }
+  }
+
+  applyMusicUpdated(track: MusicInfo): void {
+    if (!this.currentDetail) return
+    const idx = this.currentDetail.tracks.findIndex((t) => t.hash === track.hash)
+    if (idx < 0) return
+    const nextTracks = [...this.currentDetail.tracks]
+    nextTracks[idx] = track
+    this.currentDetail = {
+      ...this.currentDetail,
+      tracks: nextTracks,
+    }
+  }
+
   async create(input: PlaylistCreateInput): Promise<PlaylistDetail> {
     const created = await createPlaylist(input)
-    this.list = [toSummary(created), ...this.list]
+    this.upsertSummary(created)
     this.selectedId = created.id
     this.currentDetail = created
     return created

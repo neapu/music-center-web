@@ -129,6 +129,17 @@ class BackgroundStore {
     this.persist()
   }
 
+  applyBackgroundCreated(info: BackgroundInfo): void {
+    const idx = this.list.findIndex((b) => b.fileName === info.fileName)
+    if (idx >= 0) {
+      const next = [...this.list]
+      next[idx] = info
+      this.list = next
+    } else {
+      this.list = [info, ...this.list]
+    }
+  }
+
   async upload(file: File): Promise<BackgroundInfo | null> {
     this.uploading = true
     try {

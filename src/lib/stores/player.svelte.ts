@@ -16,7 +16,9 @@ import type {
   WsConnectionStatus,
 } from '../types'
 import { PlayerWsClient } from '../ws'
+import { background } from './background.svelte'
 import { library } from './library.svelte'
+import { playlists } from './playlist.svelte'
 import { toast } from './toast.svelte'
 
 const INITIAL_STATE: PlayerState = {
@@ -82,6 +84,7 @@ class PlayerStore {
   rawLyricsText = $state('')
   lyricsLoading = $state(false)
   private loadedLrcFile: string | null = null
+  private lastSyncRevision: number | null = null
 
   private wsClient: PlayerWsClient | null = null
 
@@ -110,6 +113,15 @@ class PlayerStore {
         this.state = nextState
         void this.syncLyricsForCurrentTrack()
       },
+      onSyncMeta: (revision) => {
+        const prev = this.lastSyncRevision
+        this.lastSyncRevision = revision
+        if (prev !== null && prev !== revision) {
+          void library.load(true)
+          void playlists.load(true)
+          void background.load(true)
+        }
+      },
       onProgress: (position, duration) => {
         this.state.position = position
         if (Number.isFinite(duration) && duration > 0) {
@@ -118,6 +130,48 @@ class PlayerStore {
       },
       onCdStatus: (status) => {
         this.cdStatus = status
+      },
+      onMusicCreated: (music, revision) => {
+        this.lastSyncRevision = revision
+        library.applyMusicCreated(music)
+      },
+      onMusicUpdated: (music, revision) => {
+        this.lastSyncRevision = revision
+        library.applyMusicUpdated(music)
+        playlists.applyMusicUpdated(music)
+        if (
+          this.state.currentTrack?.source === 'library' &&
+          this.state.currentTrack.hash === music.hash
+        ) {
+          this.state = {
+            ...this.state,
+            currentTrack: {
+              source: 'library',
+              ...music,
+            },
+          }
+          void this.syncLyricsForCurrentTrack()
+        }
+      },
+      onMusicDeleted: (hash, revision) => {
+        this.lastSyncRevision = revision
+        library.applyMusicDeleted(hash)
+      },
+      onPlaylistCreated: (playlist, revision) => {
+        this.lastSyncRevision = revision
+        playlists.applyPlaylistUpsert(playlist)
+      },
+      onPlaylistUpdated: (playlist, revision) => {
+        this.lastSyncRevision = revision
+        playlists.applyPlaylistUpsert(playlist)
+      },
+      onPlaylistDeleted: (id, revision) => {
+        this.lastSyncRevision = revision
+        playlists.applyPlaylistDeleted(id)
+      },
+      onBackgroundCreated: (info, revision) => {
+        this.lastSyncRevision = revision
+        background.applyBackgroundCreated(info)
       },
       onError: (message) => {
         toast.error(message)
