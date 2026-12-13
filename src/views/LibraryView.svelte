@@ -353,19 +353,18 @@
                     </span>
                   {/if}
                 </div>
-                <div class="row-sub">
+                <div
+                  class="row-sub"
+                  title={track.album
+                    ? `${track.artist || '未知艺术家'} · ${track.album}`
+                    : track.artist || '未知艺术家'}
+                >
                   <span>{track.artist || '未知艺术家'}</span>
                   {#if track.album}
-                    <span class="inline-album">
-                      <span class="dot">·</span>
-                      <span>{track.album}</span>
-                    </span>
+                    <span class="dot">·</span>
+                    <span>{track.album}</span>
                   {/if}
                 </div>
-              </div>
-
-              <div class="row-album" title={track.album || ''}>
-                {track.album || '—'}
               </div>
 
               <div class="row-format">
@@ -586,7 +585,7 @@
     flex: 1;
     min-width: 0;
     display: grid;
-    grid-template-columns: 32px 44px minmax(0, 1.35fr) minmax(0, 1fr) auto 58px;
+    grid-template-columns: 32px 44px minmax(0, 1fr) auto 58px;
     align-items: center;
     gap: 14px;
     text-align: left;
@@ -666,18 +665,6 @@
     margin-top: 3px;
   }
 
-  .inline-album {
-    display: none;
-  }
-
-  .row-album {
-    font-size: 13px;
-    color: var(--text-secondary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
   .dot {
     margin: 0 5px;
   }
@@ -719,21 +706,6 @@
   @keyframes spin {
     to {
       transform: rotate(360deg);
-    }
-  }
-
-  @media (max-width: 1080px) {
-    .row-main {
-      grid-template-columns: 30px 44px minmax(0, 1fr) auto 56px;
-      gap: 12px;
-    }
-
-    .row-album {
-      display: none;
-    }
-
-    .inline-album {
-      display: inline;
     }
   }
 

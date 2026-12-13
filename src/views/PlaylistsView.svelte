@@ -436,16 +436,25 @@
 
                     <div class="row-info">
                       <div class="row-title">{track.title}</div>
-                      <div class="row-sub">
+                      <div
+                        class="row-sub"
+                        title={track.album
+                          ? `${track.artist || '未知艺术家'} · ${track.album}`
+                          : track.artist || '未知艺术家'}
+                      >
                         <span>{track.artist || '未知艺术家'}</span>
                         {#if track.album}
-                          <span class="inline-album"> · {track.album}</span>
+                          <span class="dot">·</span>
+                          <span>{track.album}</span>
                         {/if}
                       </div>
                     </div>
 
-                    <div class="row-album" title={track.album || ''}>
-                      {track.album || '—'}
+                    <div class="row-format">
+                      <span class="badge">{track.ext.toUpperCase()}</span>
+                      {#if track.bitrate > 0}
+                        <span class="bitrate">{track.bitrate}k</span>
+                      {/if}
                     </div>
 
                     <div class="row-dur">{formatTime(track.duration)}</div>
@@ -940,7 +949,7 @@
     flex: 1;
     min-width: 0;
     display: grid;
-    grid-template-columns: 28px 40px minmax(0, 1.3fr) minmax(0, 1fr) 54px;
+    grid-template-columns: 28px 40px minmax(0, 1fr) auto 54px;
     align-items: center;
     gap: 12px;
     text-align: left;
@@ -999,16 +1008,20 @@
     margin-top: 2px;
   }
 
-  .inline-album {
-    display: none;
+  .dot {
+    margin: 0 5px;
   }
 
-  .row-album {
-    font-size: 13px;
-    color: var(--text-secondary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .row-format {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .bitrate {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
   }
 
   .row-dur {
@@ -1194,21 +1207,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  @media (max-width: 1180px) {
-    .row-main {
-      grid-template-columns: 26px 40px minmax(0, 1fr) 52px;
-      gap: 10px;
-    }
-
-    .row-album {
-      display: none;
-    }
-
-    .inline-album {
-      display: inline;
-    }
-  }
-
   @media (max-width: 980px) {
     .playlists-view {
       height: auto;
@@ -1227,6 +1225,17 @@
 
     .pl-list {
       max-height: 260px;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .row-main {
+      grid-template-columns: 24px 40px minmax(0, 1fr) 48px;
+      gap: 10px;
+    }
+
+    .row-format {
+      display: none;
     }
   }
 </style>

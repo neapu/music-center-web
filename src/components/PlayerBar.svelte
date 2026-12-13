@@ -26,6 +26,14 @@
   let duration = $derived(
     player.state.duration || player.state.currentTrack?.duration || 0,
   )
+  let progressPercent = $derived(
+    duration > 0
+      ? Math.min(100, Math.max(0, (displayPos / duration) * 100))
+      : 0,
+  )
+  let displayVolume = $derived(
+    player.state.muted ? 0 : Math.round(player.state.volume),
+  )
   let currentCover = $derived(coverUrl(player.currentCoverFile))
   let hasTrack = $derived(player.state.currentTrack !== null)
   let isPlaying = $derived(player.state.status === 'playing')
@@ -161,6 +169,7 @@
       <input
         type="range"
         class="slider"
+        style:--slider-progress="{progressPercent}%"
         min={0}
         max={Math.max(duration, 1)}
         step={0.5}
@@ -191,13 +200,15 @@
       <input
         type="range"
         class="slider volume-slider"
+        style:--slider-progress="{displayVolume}%"
         min={0}
         max={100}
         step={1}
-        value={player.state.muted ? 0 : player.state.volume}
+        value={displayVolume}
         oninput={onVolumeInput}
         aria-label="音量"
       />
+      <span class="volume-text">{displayVolume}%</span>
     </div>
 
     <button
@@ -219,7 +230,7 @@
     padding: 10px 18px;
     border-radius: var(--radius-lg);
     display: grid;
-    grid-template-columns: minmax(200px, 1fr) minmax(280px, 1.5fr) minmax(160px, 0.9fr);
+    grid-template-columns: minmax(200px, 1fr) minmax(280px, 1.5fr) minmax(200px, 0.9fr);
     align-items: center;
     gap: 16px;
     z-index: 15;
@@ -342,11 +353,18 @@
     display: flex;
     align-items: center;
     gap: 6px;
-    width: 130px;
   }
 
   .volume-slider {
     width: 86px;
+  }
+
+  .volume-text {
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    min-width: 34px;
+    text-align: right;
   }
 
   @media (max-width: 860px) {

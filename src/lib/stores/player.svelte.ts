@@ -28,7 +28,7 @@ const INITIAL_STATE: PlayerState = {
   currentTrack: null,
   position: 0,
   duration: 0,
-  volume: 100,
+  volume: 50,
   muted: false,
 }
 

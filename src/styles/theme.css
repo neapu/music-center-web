@@ -429,9 +429,20 @@ input[type='range'].slider {
   width: 100%;
   height: 5px;
   border-radius: 999px;
-  background: var(--slider-track);
+  background: linear-gradient(
+    to right,
+    var(--accent) 0%,
+    var(--accent) var(--slider-progress, 0%),
+    var(--slider-track) var(--slider-progress, 0%),
+    var(--slider-track) 100%
+  );
   outline: none;
   cursor: pointer;
+}
+
+input[type='range'].slider::-moz-range-track {
+  background: transparent;
+  border: none;
 }
 
 input[type='range'].slider::-webkit-slider-thumb {
